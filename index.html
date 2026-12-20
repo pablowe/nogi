@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lżejsze nogi</title>
+<meta name="description" content="Przypomnienia o codziennych nawykach przy obrzękach nóg: ruch, woda, mniej soli, nogi do góry. Lista na dziś i dziennik obrzęku.">
+<meta name="theme-color" content="#0E7C86">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nogi">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Układ: jedna wąska kolumna jak aplikacja mobilna; karta "następne" na górze, pod nią oś czasu dnia. */
+:root{
+  --bg:#EEF3F2; --card:#FFFFFF; --ink:#12272C; --muted:#5A7075; --line:#D5E0DF;
+  --accent:#0E7C86; --accent-ink:#FFFFFF; --soft:#DCEEEF;
+  --warn:#B94722; --warn-soft:#FBE7DF; --ok:#2F8A55; --ok-soft:#DDF0E4;
+  --display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --body:'Instrument Sans','Segoe UI',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1A1D; --card:#17262A; --ink:#E6EFEF; --muted:#9DB3B7; --line:#2A3E43;
+    --accent:#4FC3CF; --accent-ink:#06282C; --soft:#1B3A40;
+    --warn:#F08A66; --warn-soft:#3A241C; --ok:#6FCB93; --ok-soft:#1B3626;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1A1D; --card:#17262A; --ink:#E6EFEF; --muted:#9DB3B7; --line:#2A3E43;
+  --accent:#4FC3CF; --accent-ink:#06282C; --soft:#1B3A40;
+  --warn:#F08A66; --warn-soft:#3A241C; --ok:#6FCB93; --ok-soft:#1B3626;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.app{max-width:560px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-direction:column;gap:2px}
+h1{font:700 28px/1.1 var(--display);margin:0;letter-spacing:-.01em}
+.date{color:var(--muted)}
+.date::first-letter{text-transform:uppercase}
+h2{font:600 18px/1.2 var(--display);margin:0}
+h3{font:600 15px/1.3 var(--body);margin:0}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+nav button{border:0;background:transparent;padding:10px 6px;border-radius:9px;font-weight:600;color:var(--muted)}
+nav button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card.next{border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.eyebrow{font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.04em;text-transform:uppercase}
+.next h2{font-size:22px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;font-weight:600;min-height:44px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.warn{border-color:var(--warn);color:var(--warn)}
+.btn.small{min-height:36px;padding:6px 10px;font-size:14px}
+
+.progress{display:flex;flex-direction:column;gap:6px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .3s}
+
+ul.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.rowbtn{all:unset;box-sizing:border-box;display:grid;grid-template-columns:48px 10px 1fr 28px;gap:10px;align-items:center;width:100%;padding:10px 12px;min-height:48px;cursor:pointer;border-radius:12px}
+.rowbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.time{font-variant-numeric:tabular-nums;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%}
+.t{display:block}
+.tag{display:inline-block;margin-top:2px;font-size:12px;font-weight:600;color:var(--warn);background:var(--warn-soft);border-radius:99px;padding:1px 8px}
+.check{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;color:var(--accent-ink)}
+.row.done .check{background:var(--ok);border-color:var(--ok)}
+.row.done .t,.row.done .time{color:var(--muted);text-decoration:line-through}
+.row.late{border-color:var(--warn)}
+.row.late .check{border-color:var(--warn)}
+
+.toasts{position:fixed;top:12px;left:12px;right:12px;display:flex;flex-direction:column;gap:8px;z-index:20;max-width:536px;margin:0 auto}
+.toast{background:var(--ink);color:var(--bg);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast .btn{background:transparent;color:inherit;border-color:currentColor}
+.toast .btn.primary{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+
+.field{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=time],select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px}
+.chip{display:inline-flex;gap:2px;align-items:center}
+.chip .x{border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;padding:6px;min-width:32px;min-height:32px}
+.switch{display:flex;gap:10px;align-items:flex-start}
+.switch input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.remcard{gap:10px}
+.remcard.off{opacity:.62}
+details summary{cursor:pointer;font-weight:600}
+details ol{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.status{font-size:14px;color:var(--muted)}
+
+.levels{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.lvl{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:64px}
+.lvl b{font-weight:600}
+.lvl span{font-size:13px;color:var(--muted)}
+.lvl[aria-checked="true"]{border-color:var(--accent);background:var(--soft);box-shadow:0 0 0 2px var(--accent) inset}
+.alert{background:var(--warn-soft);border:1px solid var(--warn);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.alert b{color:var(--warn)}
+.hist{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;align-items:end;height:128px}
+.hcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hbar{width:100%;border-radius:5px 5px 2px 2px;min-height:4px}
+.hbar.none{background:transparent;border:1px dashed var(--line);height:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+footer{font-size:13px;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="toasts" id="toasts" role="region" aria-live="polite" aria-label="Przypomnienia"></div>
+<main class="app">
+  <header>
+    <h1>Lżejsze nogi</h1>
+    <div class="date" id="date"></div>
+  </header>
+  <nav role="tablist" aria-label="Widoki">
+    <button type="button" role="tab" id="tab-dzis" aria-selected="true" data-v="dzis">Dziś</button>
+    <button type="button" role="tab" id="tab-plan" aria-selected="false" data-v="plan">Plan</button>
+    <button type="button" role="tab" id="tab-dziennik" aria-selected="false" data-v="dziennik">Dziennik</button>
+  </nav>
+  <section id="v-dzis" role="tabpanel" aria-labelledby="tab-dzis"></section>
+  <section id="v-plan" role="tabpanel" aria-labelledby="tab-plan" hidden></section>
+  <section id="v-dziennik" role="tabpanel" aria-labelledby="tab-dziennik" hidden></section>
+  <footer>Aplikacja przypomina o nawykach i nie zastępuje porady lekarza. Dane zostają w tej przeglądarce.</footer>
+</main>
+
+<!-- Logika bez DOM: domyślne przypomnienia i generator pliku kalendarza (używana też poza przeglądarką). -->
+<script id="core">
+var DEFAULTS = [
+  {id:'ucisk', color:'#6B5BD2', title:'Załóż ucisk', body:'Podkolanówki uciskowe zakładaj rano, zanim nogi napuchną. Zwykłe skarpety z mocnym ściągaczem zostaw na później.', on:true, mode:'times', times:['07:30'], from:'07:30', to:'07:30', every:60, days:'all'},
+  {id:'ruch', color:'#0E7C86', title:'Rusz łydkami (3–5 min)', body:'Wstań, przejdź się po mieszkaniu albo zrób 20 wspięć na palce. Praca łydek pompuje płyn w górę.', on:true, mode:'interval', times:[], from:'10:00', to:'16:00', every:60, days:'all'},
+  {id:'woda', color:'#2B7FD6', title:'Szklanka wody', body:'Wystarczy zwykła szklanka. Pij tyle, żeby mocz był jasnożółty. Więcej nie trzeba.', on:true, mode:'times', times:['08:00','10:30','13:00','15:30','18:00','20:00'], from:'08:00', to:'20:00', every:120, days:'all'},
+  {id:'sol', color:'#B07A0C', title:'Sprawdź sól w posiłku', body:'Przed jedzeniem: mniej wędlin, serów, zup w proszku i gotowych dań. Sól zatrzymuje wodę w nogach.', on:true, mode:'times', times:['11:45','17:45'], from:'11:45', to:'17:45', every:60, days:'all'},
+  {id:'nogi-gora', color:'#2F8A55', title:'Nogi do góry (15 min)', body:'Połóż się i unieś nogi powyżej poziomu serca. Poduszki pod łydki i stopy.', on:true, mode:'times', times:['13:30','18:30'], from:'13:30', to:'18:30', every:60, days:'all'},
+  {id:'prysznic', color:'#3A9BB8', title:'Chłodny strumień na łydki', body:'Letnia lub chłodna woda od stóp ku kolanom. Daje ulgę po całym dniu.', on:false, mode:'times', times:['20:30'], from:'20:30', to:'20:30', every:60, days:'all'},
+  {id:'ocena', color:'#C8502B', title:'Oceń nogi w dzienniku', body:'Zdejmij ucisk, zobacz ślady po skarpetkach i zapisz ocenę w dzienniku. Po kilku tygodniach zobaczysz, czy jest lepiej.', on:true, mode:'times', times:['21:00'], from:'21:00', to:'21:00', every:60, days:'all'}
+];
+function pad(n){return String(n).padStart(2,'0')}
+function toMin(t){var p=String(t).split(':');return (+p[0])*60+(+p[1]||0)}
+function toHM(m){return pad(Math.floor(m/60))+':'+pad(m%60)}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function expandTimes(r){
+  if(r.mode==='interval'){
+    var out=[],a=toMin(r.from),b=toMin(r.to),e=Math.max(15,+r.every||60);
+    for(var m=a;m<=b;m+=e)out.push(toHM(m));
+    return out;
+  }
+  return Array.from(new Set((r.times||[]).filter(Boolean))).sort();
+}
+function dayOk(r,date){var d=date.getDay();return r.days!=='work'||(d>=1&&d<=5)}
+function icsEscape(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
+function icsFold(line){
+  var enc=new TextEncoder(),parts=[],cur='',n=0,lim=75;
+  for(var ch of line){var b=enc.encode(ch).length;if(n+b>lim){parts.push(cur);cur='';n=0;lim=74}cur+=ch;n+=b}
+  parts.push(cur);
+  return parts.join('\r\n ');
+}
+function buildIcs(reminders,now){
+  now=now||new Date();
+  var stamp=now.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Lzejsze nogi//PL','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Lżejsze nogi'];
+  reminders.forEach(function(r){
+    if(!r.on)return;
+    expandTimes(r).forEach(function(t){
+      var d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+      if(r.days==='work')while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);
+      var ds=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+      L.push('BEGIN:VEVENT',
+        'UID:'+r.id+'-'+t.replace(':','')+'@lzejsze-nogi',
+        'DTSTAMP:'+stamp,
+        'DTSTART:'+ds+'T'+t.replace(':','')+'00',
+        'DURATION:PT5M',
+        'RRULE:'+(r.days==='work'?'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR':'FREQ=DAILY'),
+        'SUMMARY:'+icsEscape(r.title),
+        'DESCRIPTION:'+icsEscape(r.body),
+        'TRANSP:TRANSPARENT',
+        'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+icsEscape(r.title),'END:VALARM',
+        'END:VEVENT');
+    });
+  });
+  L.push('END:VCALENDAR');
+  return L.map(icsFold).join('\r\n')+'\r\n';
+}
+</script>
+
+<script id="app">
+(function(){
+'use strict';
+var KEY='lzejsze-nogi-v1';
+var swReg=null, S=null, view='dzis', fired=new Set(), snoozes=[], lastMin=-1, actx=null, dl=null, status={};
+
+var LEVELS=[
+  {n:0,name:'Brak',hint:'Skóra gładka, brak śladów',color:'#2F8A55'},
+  {n:1,name:'Lekki',hint:'Ślady po skarpetkach',color:'#B8A21A'},
+  {n:2,name:'Wyraźny',hint:'Dołek po naciśnięciu palcem',color:'#E08A1E'},
+  {n:3,name:'Silny',hint:'Napięta skóra, ciasne buty',color:'#C8502B'}
+];
+
+function h(tag,props){
+  var e=document.createElement(tag);props=props||{};
+  Object.keys(props).forEach(function(k){
+    var v=props[k];
+    if(k==='class')e.className=v;
+    else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);
+    else if(k==='value'||k==='checked'||k==='selected')return;
+    else if(v===true)e.setAttribute(k,'');
+    else if(v!==false&&v!=null)e.setAttribute(k,v);
+  });
+  for(var i=2;i<arguments.length;i++){
+    [].concat(arguments[i]).forEach(function(c){
+      if(c==null||c===false)return;
+      e.append(c.nodeType?c:document.createTextNode(String(c)));
+    });
+  }
+  if('value' in props)e.value=props.value;
+  if('checked' in props)e.checked=!!props.checked;
+  return e;
+}
+function $(id){return document.getElementById(id)}
+
+/* ---------- stan ---------- */
+function fresh(){return {v:1,reminders:JSON.parse(JSON.stringify(DEFAULTS)),done:{},log:{},sound:true}}
+function load(hot){
+  try{var raw=localStorage.getItem(KEY);if(raw){var s=JSON.parse(raw);if(s&&s.reminders)return s}}catch(e){}
+  if(hot&&hot.s&&hot.s.reminders)return hot.s;
+  return fresh();
+}
+function save(){
+  var cut=ymd(new Date(Date.now()-60*864e5));
+  Object.keys(S.done).forEach(function(k){if(k<cut)delete S.done[k]});
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+}
+function today(){return ymd(new Date())}
+function isDone(key){return !!(S.done[today()]&&S.done[today()][key])}
+function setDone(key,v){
+  var d=today();S.done[d]=S.done[d]||{};
+  if(v)S.done[d][key]=true;else delete S.done[d][key];
+  save();
+}
+function occurrences(date){
+  var out=[];
+  S.reminders.forEach(function(r){
+    if(!r.on||!dayOk(r,date))return;
+    expandTimes(r).forEach(function(t){out.push({key:r.id+'@'+t,r:r,t:t})});
+  });
+  out.sort(function(a,b){return a.t.localeCompare(b.t)||a.r.title.localeCompare(b.r.title,'pl')});
+  return out;
+}
+function nowMin(){var n=new Date();return n.getHours()*60+n.getMinutes()}
+
+/* ---------- widok: dziś ---------- */
+function until(m){
+  var d=m-nowMin();
+  if(d<=0)return 'teraz';
+  if(d<60)return 'za '+d+' min';
+  return 'za '+Math.floor(d/60)+' h'+(d%60?' '+(d%60)+' min':'');
+}
+function renderToday(){
+  var root=$('v-dzis'),occ=occurrences(new Date()),nm=nowMin();
+  var done=occ.filter(function(o){return isDone(o.key)}).length;
+  var next=occ.find(function(o){return !isDone(o.key)&&toMin(o.t)>=nm-1})||occ.find(function(o){return !isDone(o.key)});
+  var nodes=[];
+  if(!occ.length){
+    nodes.push(h('div',{class:'card'},h('h2',{},'Brak przypomnień na dziś'),h('p',{class:'muted'},'Włącz je w zakładce Plan.')));
+  }else{
+    if(next){
+      var late=toMin(next.t)<nm-1;
+      nodes.push(h('div',{class:'card next'},
+        h('div',{class:'eyebrow'},late?'Do zrobienia':'Następne · '+next.t+' · '+until(toMin(next.t))),
+        h('h2',{},next.r.title),
+        h('p',{},next.r.body),
+        h('div',{class:'btnrow'},
+          h('button',{class:'btn primary',type:'button',onclick:function(){
+            if(next.r.id==='ocena'){go('dziennik')}else{setDone(next.key,true);renderToday()}
+          }},next.r.id==='ocena'?'Otwórz dziennik':'Zrobione'),
+          next.r.id==='ocena'?null:h('button',{class:'btn',type:'button',onclick:function(){snooze(next.key,next.r,10);}},'Za 10 min')
+        )));
+    }else{
+      nodes.push(h('div',{class:'card next'},h('div',{class:'eyebrow'},'Na dziś gotowe'),h('h2',{},'Wszystko odhaczone'),h('p',{},'Dobra robota. Kolejne przypomnienia jutro.')));
+    }
+    nodes.push(h('div',{class:'progress'},
+      h('div',{class:'small muted'},'Zrobione '+done+' z '+occ.length),
+      h('div',{class:'bar',role:'progressbar','aria-valuemin':'0','aria-valuemax':String(occ.length),'aria-valuenow':String(done)},h('i',{style:'width:'+Math.round(done/occ.length*100)+'%'}))));
+    nodes.push(h('ul',{class:'list'},occ.map(function(o){
+      var d=isDone(o.key),late=!d&&toMin(o.t)<nm-1;
+      return h('li',{class:'row'+(d?' done':'')+(late?' late':'')},
+        h('button',{class:'rowbtn',type:'button','aria-pressed':String(d),onclick:function(){setDone(o.key,!isDone(o.key));renderToday()}},
+          h('span',{class:'time'},o.t),
+          h('span',{class:'dot',style:'background:'+o.r.color}),
+          h('span',{},h('span',{class:'t'},o.r.title),late?h('span',{class:'tag'},'po czasie'):null),
+          h('span',{class:'check','aria-hidden':'true'},d?'✓':'')));
+    })));
+  }
+  root.replaceChildren.apply(root,[h('div',{style:'display:flex;flex-direction:column;gap:12px'},nodes)]);
+}
+
+/* ---------- powiadomienia w oknie ---------- */
+function snooze(key,r,min){
+  snoozes.push({key:key,at:Date.now()+min*60000,title:r.title,body:r.body});
+  setDone(key,false);
+  addToast({key:key,title:'Przypomnę za '+min+' min',body:r.title,quiet:true});
+}
+function beep(){
+  if(!S.sound)return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended')actx.resume();
+    var o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;
+    o.frequency.value=880;g.gain.setValueAtTime(.0001,t);
+    g.gain.exponentialRampToValueAtTime(.2,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.6);
+    o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.65);
+  }catch(e){}
+}
+function addToast(o){
+  var box=$('toasts'),el;
+  function close(){if(el.parentNode)el.remove();if(!box.children.length)document.title='Lżejsze nogi'}
+  var rem=S.reminders.find(function(r){return o.key&&o.key.indexOf(r.id+'@')===0});
+  el=h('div',{class:'toast'},
+    h('strong',{},o.title),
+    o.body?h('span',{},o.body):null,
+    o.quiet?h('div',{class:'btnrow'},h('button',{class:'btn small',type:'button',onclick:close},'OK')):
+    h('div',{class:'btnrow'},
+      h('button',{class:'btn primary small',type:'button',onclick:function(){
+        if(rem&&rem.id==='ocena'){go('dziennik')}else{setDone(o.key,true)}
+        close();renderToday();
+      }},rem&&rem.id==='ocena'?'Otwórz dziennik':'Zrobione'),
+      rem&&rem.id!=='ocena'?h('button',{class:'btn small',type:'button',onclick:function(){close();snooze(o.key,rem,10)}},'Za 10 min'):null,
+      h('button',{class:'btn small',type:'button',onclick:close},'Zamknij')));
+  box.prepend(el);
+  if(o.quiet)setTimeout(close,3500);
+  else document.title='(!) '+o.title;
+}
+function notify(key,title,body){
+  addToast({key:key,title:title,body:body});
+  beep();
+  try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}
+  try{
+    if('Notification' in window&&Notification.permission==='granted'){
+      if(swReg&&swReg.showNotification)swReg.showNotification(title,{body:body,tag:key,icon:'icon-192.png',badge:'icon-192.png'});
+      else new Notification(title,{body:body,tag:key});
+    }
+  }catch(e){}
+}
+function tick(){
+  var now=new Date(),nm=now.getHours()*60+now.getMinutes(),dk=ymd(now);
+  occurrences(now).forEach(function(o){
+    var m=toMin(o.t),id=dk+o.key;
+    if(m<=nm&&nm-m<=1&&!isDone(o.key)&&!fired.has(id)){fired.add(id);notify(o.key,o.r.title,o.r.body)}
+  });
+  snoozes.slice().forEach(function(s){
+    if(Date.now()>=s.at){snoozes.splice(snoozes.indexOf(s),1);if(!isDone(s.key))notify(s.key,s.title,s.body)}
+  });
+  if(nm!==lastMin){lastMin=nm;updateDate();if(view==='dzis')renderToday()}
+}
+function updateDate(){$('date').textContent=new Date().toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'})}
+
+/* ---------- widok: plan ---------- */
+function notifStatus(){
+  if(!('Notification' in window))return 'Ta przeglądarka nie obsługuje powiadomień.';
+  var p=Notification.permission;
+  if(p==='granted')return 'Włączone. Działają tylko, gdy ta strona jest otwarta.';
+  if(p==='denied')return 'Zablokowane w ustawieniach przeglądarki lub w tym oknie.';
+  return 'Wyłączone.';
+}
+async function askNotif(){
+  try{await Notification.requestPermission()}catch(e){}
+  renderPlan();
+}
+function blobDownload(text){
+  var b=new Blob([text],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(b);
+  var a=h('a',{href:u,download:'lzejsze-nogi.ics'});
+  document.body.append(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(u)},5000);
+}
+async function saveIcs(){
+  var text=buildIcs(S.reminders,new Date());
+  try{
+    if(dl)await dl.save({filename:'lzejsze-nogi.ics',data:text});else blobDownload(text);
+    status.ics='Plik gotowy. Otwórz go na telefonie lub zaimportuj do kalendarza.';
+  }catch(e){
+    status.ics=(e&&e.code==='declined')?'Pobieranie anulowane.':'Nie udało się zapisać pliku. Użyj przycisku Kopiuj.';
+  }
+  renderPlan();
+}
+async function copyIcs(){
+  try{await navigator.clipboard.writeText(buildIcs(S.reminders,new Date()));status.ics='Skopiowano. Wklej do pliku o nazwie lzejsze-nogi.ics.'}
+  catch(e){status.ics='Kopiowanie zablokowane w tym oknie.'}
+  renderPlan();
+}
+function timeInput(val,onchange,label){
+  return h('input',{type:'time',value:val,'aria-label':label,onchange:function(e){if(e.target.value)onchange(e.target.value)}});
+}
+function remCard(r){
+  var sched;
+  function upd(){save();renderPlan();renderToday()}
+  if(r.mode==='interval'){
+    sched=h('div',{class:'field'},
+      'Od',timeInput(r.from,function(v){r.from=v;upd()},'Od godziny'),
+      'do',timeInput(r.to,function(v){r.to=v;upd()},'Do godziny'),
+      'co',
+      h('select',{'aria-label':'Co ile minut',value:String(r.every),onchange:function(e){r.every=+e.target.value;upd()}},
+        [30,45,60,90,120].map(function(n){return h('option',{value:String(n)},n+' min')})));
+  }else{
+    sched=h('div',{class:'field'},
+      r.times.map(function(t,i){
+        return h('span',{class:'chip'},
+          timeInput(t,function(v){r.times[i]=v;upd()},'Godzina '+(i+1)),
+          h('button',{class:'x',type:'button','aria-label':'Usuń godzinę '+t,onclick:function(){r.times.splice(i,1);upd()}},'×'));
+      }),
+      h('button',{class:'btn small',type:'button',onclick:function(){r.times.push('12:00');upd()}},'+ godzina'));
+  }
+  var n=r.on?expandTimes(r).length:0;
+  return h('div',{class:'card remcard'+(r.on?'':' off')},
+    h('label',{class:'switch'},
+      h('input',{type:'checkbox',checked:r.on,onchange:function(e){r.on=e.target.checked;upd()}}),
+      h('span',{},h('h3',{},r.title),h('span',{class:'small muted'},r.body))),
+    r.on?h('div',{style:'display:flex;flex-direction:column;gap:8px'},
+      sched,
+      h('div',{class:'field'},
+        h('select',{'aria-label':'Dni',value:r.days,onchange:function(e){r.days=e.target.value;upd()}},
+          h('option',{value:'all'},'Codziennie'),h('option',{value:'work'},'Pon–pt')),
+        h('span',{class:'small muted'},n+' '+(n===1?'przypomnienie':(n>1&&n<5?'przypomnienia':'przypomnień'))+' dziennie'))):null);
+}
+function renderPlan(){
+  var root=$('v-plan'),canDl=!!dl||window.top===window.self;
+  var resetArmed=status.reset;
+  root.replaceChildren(h('div',{style:'display:flex;flex-direction:column;gap:12px'},
+    h('div',{class:'card'},
+      h('h2',{},'Alarmy na telefonie'),
+      h('p',{class:'small'},'Strona w przeglądarce nie zadzwoni, gdy jest zamknięta. Żeby telefon przypominał w tle, zapisz plan jako plik kalendarza i dodaj go do kalendarza w telefonie.'),
+      h('div',{class:'btnrow'},
+        canDl?h('button',{class:'btn primary',type:'button',onclick:saveIcs},'Pobierz plik .ics'):null,
+        h('button',{class:canDl?'btn':'btn primary',type:'button',onclick:copyIcs},'Kopiuj zawartość .ics')),
+      status.ics?h('p',{class:'status',role:'status'},status.ics):null,
+      h('details',{},h('summary',{},'Jak dodać do telefonu'),
+        h('ol',{class:'small'},
+          h('li',{},'iPhone: otwórz plik .ics i wybierz „Dodaj wszystkie”. Alarmy zadziałają od razu.'),
+          h('li',{},'Android z Kalendarzem Google: na komputerze wejdź w calendar.google.com, utwórz nowy kalendarz „Lżejsze nogi” i zaimportuj do niego plik (Ustawienia, Importowanie i eksportowanie).'),
+          h('li',{},'Google pomija alarmy z pliku, więc w ustawieniach tego kalendarza dodaj powiadomienie „0 minut przed”. Wtedy każde wydarzenie zadzwoni o swojej godzinie.'),
+          h('li',{},'Po zmianie godzin tutaj pobierz plik ponownie i usuń stary kalendarz, żeby wydarzenia się nie dublowały.')))),
+    h('div',{class:'card'},
+      h('h2',{},'Gdy ta strona jest otwarta'),
+      h('label',{class:'switch'},
+        h('input',{type:'checkbox',checked:S.sound,onchange:function(e){S.sound=e.target.checked;save();if(S.sound)beep()}}),
+        h('span',{},'Dźwięk przy przypomnieniu')),
+      h('div',{class:'btnrow'},
+        ('Notification' in window&&Notification.permission==='default')?h('button',{class:'btn',type:'button',onclick:askNotif},'Włącz powiadomienia przeglądarki'):null),
+      h('p',{class:'status'},'Powiadomienia przeglądarki: '+notifStatus()),
+      h('p',{class:'small muted'},'Na iPhonie: otwórz w Safari, dotknij Udostępnij, potem Dodaj do ekranu początkowego. Aplikacja otworzy się jak zwykła, ale nie zadzwoni po zamknięciu. Do alarmów w tle użyj pliku .ics.')),
+    h('h2',{style:'margin-top:4px'},'Przypomnienia'),
+    S.reminders.map(remCard),
+    h('div',{class:'btnrow'},
+      h('button',{class:'btn small'+(resetArmed?' warn':''),type:'button',onclick:function(){
+        if(!status.reset){status.reset=true;renderPlan();return}
+        status.reset=false;S.reminders=JSON.parse(JSON.stringify(DEFAULTS));save();renderPlan();renderToday();
+      }},resetArmed?'Na pewno? Kliknij jeszcze raz':'Przywróć domyślne godziny'))));
+}
+
+/* ---------- widok: dziennik ---------- */
+function logToday(){return S.log[today()]||null}
+function setLog(patch){
+  var d=today();S.log[d]=Object.assign({},S.log[d]||{},patch);
+  if(typeof S.log[d].lvl==='number'){
+    S.reminders.forEach(function(r){if(r.id==='ocena')expandTimes(r).forEach(function(t){setDone(r.id+'@'+t,true)})});
+  }
+  save();renderLog();renderToday();
+}
+function renderLog(){
+  var root=$('v-dziennik'),L=logToday()||{},keys=[];
+  for(var i=13;i>=0;i--)keys.push(ymd(new Date(Date.now()-i*864e5)));
+  var last3=keys.slice(-3).map(function(k){return S.log[k]&&S.log[k].lvl});
+  var persistent=last3.every(function(v){return typeof v==='number'&&v>=2});
+  var alerts=[];
+  if(L.oneLeg)alerts.push(['Obrzęk tylko jednej nogi','Szczególnie przy bólu, ucieplenie lub zaczerwienieniu trzeba wykluczyć zakrzepicę. Umów badanie USG Doppler jeszcze dziś lub zgłoś się na SOR.']);
+  if(L.red)alerts.push(['Obrzęk z dusznością lub szybkim przyrostem wagi','Może to być sprawa serca lub nerek. Skontaktuj się z lekarzem w ciągu dnia, a przy silnej duszności dzwoń pod 112.']);
+  if(persistent)alerts.push(['Wyraźny obrzęk od trzech dni','Samo ćwiczenie i woda mogą nie wystarczyć. Warto zbadać przyczynę: morfologia, kreatynina, TSH, albuminy.']);
+  root.replaceChildren(h('div',{style:'display:flex;flex-direction:column;gap:12px'},
+    h('div',{class:'card'},
+      h('h2',{},'Jak dziś wyglądają nogi?'),
+      h('div',{class:'levels',role:'radiogroup','aria-label':'Ocena obrzęku'},
+        LEVELS.map(function(l){
+          return h('button',{class:'lvl',type:'button',role:'radio','aria-checked':String(L.lvl===l.n),onclick:function(){setLog({lvl:l.n})}},
+            h('b',{},l.n+' · '+l.name),h('span',{},l.hint));
+        })),
+      h('label',{class:'switch'},
+        h('input',{type:'checkbox',checked:!!L.oneLeg,onchange:function(e){setLog({oneLeg:e.target.checked})}}),
+        h('span',{},'Puchnie tylko jedna noga')),
+      h('label',{class:'switch'},
+        h('input',{type:'checkbox',checked:!!L.red,onchange:function(e){setLog({red:e.target.checked})}}),
+        h('span',{},'Mam też zadyszkę lub szybko przybieram na wadze')),
+      alerts.map(function(a){return h('div',{class:'alert',role:'alert'},h('b',{},a[0]),h('span',{class:'small'},a[1]))})),
+    h('div',{class:'card'},
+      h('h2',{},'Ostatnie 14 dni'),
+      h('div',{class:'hist',role:'img','aria-label':'Wykres oceny obrzęku z ostatnich 14 dni'},
+        keys.map(function(k){
+          var e=S.log[k],has=e&&typeof e.lvl==='number',dd=+k.slice(8);
+          var lv=has?LEVELS[e.lvl]:null;
+          return h('div',{class:'hcol'},
+            h('span',{},has?String(e.lvl):''),
+            h('div',{class:'hbar'+(has?'':' none'),style:has?'height:'+(14+e.lvl*28)+'%;background:'+lv.color:''}),
+            h('span',{},String(dd)));
+        })),
+      h('div',{class:'legend'},LEVELS.map(function(l){return h('span',{},h('i',{style:'background:'+l.color}),l.n+' '+l.name.toLowerCase())})),
+      h('p',{class:'small muted'},'Pokaż ten wykres lekarzowi. Liczby pod słupkami to dni miesiąca.'))));
+}
+
+/* ---------- nawigacja ---------- */
+function go(v){
+  view=v;
+  ['dzis','plan','dziennik'].forEach(function(n){
+    $('v-'+n).hidden=n!==v;
+    $('tab-'+n).setAttribute('aria-selected',String(n===v));
+  });
+  if(v==='dzis')renderToday();else if(v==='plan')renderPlan();else renderLog();
+  try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}catch(e){}
+  window.scrollTo(0,0);
+}
+
+function start(hot){
+  S=load(hot);
+  updateDate();
+  document.querySelectorAll('nav button').forEach(function(b){b.addEventListener('click',function(){go(b.dataset.v)})});
+  document.addEventListener('pointerdown',function(){
+    if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  },{once:true});
+  var v=(location.hash||'').slice(1);
+  go(['dzis','plan','dziennik'].indexOf(v)>=0?v:'dzis');
+  window.addEventListener('hashchange',function(){var x=location.hash.slice(1);if(['dzis','plan','dziennik'].indexOf(x)>=0&&x!==view)go(x)});
+  setInterval(tick,15000);tick();
+  try{if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(function(){return {s:S}})}catch(e){}
+  try{
+    if(window.claude&&window.claude.use)window.claude.use('downloads').then(function(d){dl=d;if(view==='plan')renderPlan()},function(){});
+  }catch(e){}
+}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready}).then(function(r){swReg=r}).catch(function(){});
+}
+var hot=window.claude&&window.claude.hot;
+if(hot&&hot.ready)hot.ready(function(d){start(d||{})});else start((hot&&hot.data)||{});
+})();
+</script>
+</body>
+</html>
